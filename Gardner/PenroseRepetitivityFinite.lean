@@ -27,24 +27,25 @@ private theorem vertex_error (γ : Index → ℝ) (z : ℂ) :
   unfold address
   constructor <;> linarith [abs_nonneg (γ j), le_abs_self (γ j), neg_le_abs (γ j)]
 
-private theorem bounded_labels (γ : Index → ℝ) (R : ℝ) :
-    {k | ∃ z, ‖dualVertex γ z‖ ≤ R ∧ k = address γ z}.Finite := by
-  let C := ∑ j, (|γ j|+1)
-  have upper {z : ℂ} (hz : ‖dualVertex γ z‖ ≤ R) : ‖z‖ ≤ R+C := by
+/-- Uniform finiteness as the grid phase varies in a bounded set. -/
+theorem bounded_labels (R C : ℝ) :
+    {k | ∃ γ : Index → ℝ, (∑ j, (|γ j|+1)) ≤ C ∧ ∃ z, ‖dualVertex γ z‖ ≤ R ∧ k = address γ z}.Finite := by
+  have upper {γ : Index → ℝ} (bound : (∑ j, (|γ j|+1)) ≤ C) {z : ℂ}
+      (hz : ‖dualVertex γ z‖ ≤ R) : ‖z‖ ≤ R+C := by
     have h := norm_sub_le (dualVertex γ z) (dualVertex γ z - (5/2:ℝ) • z)
     rw [sub_sub_cancel, norm_smul,Real.norm_eq_abs,abs_of_nonneg (by norm_num : 0 ≤ (5/2:ℝ))] at h
     linarith [vertex_error γ z,norm_nonneg z]
   let B := ⌈R+C+C+1⌉
   refine (Set.finite_Icc (fun _ : Index => -B) (fun _ : Index => B)).subset ?_
-  rintro k ⟨z,hz,rfl⟩
+  rintro k ⟨γ,bound,z,hz,rfl⟩
   have proj (j : Index) : |projection z j| ≤ ‖z‖ := by
     have h := Complex.abs_re_le_norm (z*star (direction j))
     simpa [projection,norm_mul,direction,norm_pow,primitive.norm'_eq_one (by decide)] using h
   have bound (j : Index) : |(address γ z j : ℝ)| ≤ (B : ℝ) := by
-    have c : |γ j|+1 ≤ C := Finset.single_le_sum (fun i _ => by positivity : ∀ i ∈ Finset.univ, 0 ≤ |γ i|+1)
-      (Finset.mem_univ j)
+    have c : |γ j|+1 ≤ C := (Finset.single_le_sum (fun i _ => by positivity : ∀ i ∈ Finset.univ, 0 ≤ |γ i|+1)
+      (Finset.mem_univ j)).trans bound
     have hp := abs_le.mp (proj j)
-    have uh := upper hz
+    have uh := upper bound hz
     have ub := Int.le_ceil (R+C+C+1)
     have lo := Int.le_ceil (projection z j+γ j)
     have hi := Int.ceil_lt_add_one (projection z j+γ j)
@@ -55,7 +56,7 @@ private theorem bounded_labels (γ : Index → ℝ) (R : ℝ) :
     fun j => by exact_mod_cast (abs_le.mp (bound j)).2⟩
 
 /-- The physical lower vertex of a rhomb is at distance at most two from every point in it. -/
-private theorem inside_bound {γ : Index → ℝ} (regular : Regular γ) {z x : ℂ}
+theorem inside_bound {γ : Index → ℝ} (regular : Regular γ) {z x : ℂ}
     {i j : Index} (ne : i ≠ j) (hi : OnLine γ z i) (hj : OnLine γ z j)
     (hx : x ∈ convexHull ℝ (corners γ z)) : ‖dualVertex γ z - x‖ ≤ 2 := by
   have unit (i : Index) : ‖direction i‖ = 1 := by
@@ -68,20 +69,24 @@ private theorem inside_bound {γ : Index → ℝ} (regular : Regular γ) {z x : 
   rw [norm_sub_rev]
   simpa only [Metric.mem_closedBall,dist_eq_norm] using convexHull_min sub (convex_closedBall _ _) hx
 
-theorem finite_rhombs_meeting {γ : Index → ℝ} (regular : Regular γ) (R : ℝ) :
-    {s | RhombAt γ s ∧ (convexHull ℝ s ∩ Metric.closedBall 0 R).Nonempty}.Finite := by
-  let K := {k | ∃ z, ‖dualVertex γ z‖ ≤ R+2 ∧ k = address γ z}
+theorem finite_rhombs_meeting_uniform (R C : ℝ) :
+    {s | ∃ γ : Index → ℝ, (∑ j, (|γ j|+1)) ≤ C ∧ Regular γ ∧
+      RhombAt γ s ∧ (convexHull ℝ s ∩ Metric.closedBall 0 R).Nonempty}.Finite := by
   let region (i j : Index) (k : Index → ℤ) :=
     fourCorners (aeval root (code k)) (direction i) (direction j)
   have bound := Set.finite_iUnion (fun i : Index => Set.finite_iUnion
-    (fun j : Index => (bounded_labels γ (R+2)).image (region i j)))
+    (fun j : Index => (bounded_labels (R+2) C).image (region i j)))
   apply bound.subset
-  rintro s ⟨⟨z,i,j,ne,hi,hj,rfl⟩,x,hx,hR⟩
+  rintro s ⟨γ,boundC,regular,⟨z,i,j,ne,hi,hj,rfl⟩,x,hx,hR⟩
   have close := inside_bound regular ne hi hj hx
   have normx : ‖x‖ ≤ R := by simpa using hR
   have hdual := norm_add_le (dualVertex γ z - x) x
   rw [sub_add_cancel] at hdual
-  exact mem_iUnion.mpr ⟨i,mem_iUnion.mpr ⟨j,_,⟨z,by linarith,rfl⟩,(crossing_shape regular ne hi hj).symm⟩⟩
+  exact mem_iUnion.mpr ⟨i,mem_iUnion.mpr ⟨j,_,⟨γ,boundC,z,by linarith,rfl⟩,(crossing_shape regular ne hi hj).symm⟩⟩
+
+theorem finite_rhombs_meeting {γ : Index → ℝ} (regular : Regular γ) (R : ℝ) :
+    {s | RhombAt γ s ∧ (convexHull ℝ s ∩ Metric.closedBall 0 R).Nonempty}.Finite :=
+  (finite_rhombs_meeting_uniform R (∑ j, (|γ j|+1))).subset fun _ h => ⟨γ,le_rfl,regular,h⟩
 
 theorem finite_tiles_meeting {γ : Index → ℝ} (regular : Regular γ) (R : ℝ) :
     {t | InTriangulation regular t ∧ (convexHull ℝ (cornersOf t) ∩ Metric.closedBall 0 R).Nonempty}.Finite := by

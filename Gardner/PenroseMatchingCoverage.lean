@@ -178,7 +178,7 @@ private theorem coarse_disjoint {T} (v : IsTiling T) {p q : Robinson.Tile}
   rintro rfl
   exact ne (congrArg _ ((unique_parent _ _).unique hx hy))
 
-private theorem carrier_normalize (t : Robinson.Tile) :
+theorem carrier_normalize (t : Robinson.Tile) :
     carrier (normalizeTriangle t) = (fun z : ℂ => stretch*z) ⁻¹' carrier t := by
   have h : Bridge.cornersOf (normalizeTriangle t) = ratio • Bridge.cornersOf t := by
     simp [Bridge.cornersOf,normalizeTriangle,normalize,Set.smul_set_insert,Set.smul_set_singleton,shrink]

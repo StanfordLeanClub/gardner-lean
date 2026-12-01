@@ -9,7 +9,7 @@ noncomputable section
 namespace Gardner.Penrose.Inflation
 open Gardner.Robinson
 
-private def discrepancy (γ : Index → ℝ) (i : Index) :=
+def discrepancy (γ : Index → ℝ) (i : Index) :=
   γ (i-1) + γ (i+1) - ratio*γ i
 
 private def Resonant (γ : Index → ℝ) : Prop :=
@@ -70,6 +70,16 @@ private theorem resonant_of_irregular {γ : Index → ℝ} (bal : ∑ l, γ l = 
   unfold discrepancy
   push_cast
   linear_combination ha - ratio*vm - Frame.proj_step z m
+
+/-- On the balanced hyperplane the exceptional parameters are a countable
+union of affine hyperplanes. -/
+theorem regular_iff_discrepancy {γ : Index → ℝ} (bal : ∑ l, γ l = 0) :
+    Regular γ ↔ ∀ (i : Index) (a b : ℤ), discrepancy γ i ≠ a + ratio*b := by
+  constructor
+  · intro reg i a b h; exact irregular_of_resonant ⟨i,a,b,h⟩ reg
+  · intro h; by_contra bad
+    obtain ⟨i,a,b,e⟩ := resonant_of_irregular bal bad
+    exact h i a b e
 
 private theorem discrepancy_triple {γ : Index → ℝ} (bal : ∑ l, γ l = 0) (i : Index) :
     discrepancy (triple γ) i = -ratio*discrepancy γ i := by

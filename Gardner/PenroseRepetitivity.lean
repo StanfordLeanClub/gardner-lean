@@ -47,7 +47,7 @@ private theorem stable_cross {γ i k thin upper} (h : Crosses γ i k thin upper)
   · rw [gaps]; simp [adj,hs,walls.2]
   · intro l hl hl'; rw [gaps]; exact nearby l hl hl'
 
-private theorem shift_crossing (base : Index) (k m : Labels) (thin upper second : Bool) :
+theorem shift_crossing (base : Index) (k m : Labels) (thin upper second : Bool) :
     crossingTile base (k + rotate m base) thin upper second =
     Plane.shifted (crossingTile base k thin upper second) (point (evalLabel 0 m)) := by
   have rot : evalLabel base (rotate m base) = evalLabel 0 m := by

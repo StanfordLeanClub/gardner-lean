@@ -13,7 +13,7 @@ open Gardner.Robinson Gardner.Penrose.Bridge Set Polynomial
 def crossingTile (i : Index) (k : Labels) (thin upper second : Bool) :=
   realizeCorners i k ((⟨0,thin,upper,second,0⟩ : Face).corners)
 
-private theorem eval_rotate (base axis : Index) (k : Labels) :
+theorem eval_rotate (base axis : Index) (k : Labels) :
     evalLabel (base+axis) (rotate k axis) = evalLabel base k := by
   unfold evalLabel
   simpa [rotate, add_assoc] using sum_rotate (fun l => (k l : ℂ)*direction (base+l)) axis
@@ -60,7 +60,7 @@ theorem cross_iff {γ : Index → ℝ} (regular : Regular γ) (i : Index) (k : L
       change y ≠ (⌈y⌉ : ℝ) at no
       exact ⟨sub_pos.mpr (lt_of_le_of_ne (Int.le_ceil y) no),by linarith [Int.ceil_lt_add_one y]⟩
 
-private theorem canonical_tile (i : Index) (k : Labels) (thin upper second : Bool) :
+theorem canonical_tile (i : Index) (k : Labels) (thin upper second : Bool) :
     crossingTile i k thin upper second =
       let v := evalLabel i k
       let u := direction i
@@ -79,7 +79,7 @@ private theorem face_to_crossing (base : Index) (k : Labels) (f : Face) :
   cases upper <;> cases second <;>
     simp [realizeCorners,Face.corners,evalLabel_add,evalLabel_basis,add_assoc]
 
-private theorem direction_step (base : Index) (thin : Bool) :
+theorem direction_step (base : Index) (thin : Bool) :
     direction (base + step thin) = direction base * root^(if thin then 2 else 1 : ℕ) := by
   cases thin <;> simp only [step, Bool.false_eq_true,ite_false,ite_true, direction, Fin.val_add, ← pow_add]
   all_goals exact (pow_eq_pow_mod _ primitive.pow_eq_one).symm

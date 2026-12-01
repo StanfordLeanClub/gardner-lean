@@ -11,3 +11,4 @@ public import Gardner.PenroseMatchingUnlabelled
 public import Gardner.PenroseAgreement
 public import Gardner.PenroseRhombEquivalence
 public import Gardner.PenroseRecognition
+public import Gardner.PenroseConverse

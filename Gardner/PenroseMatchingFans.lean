@@ -69,7 +69,7 @@ theorem turn_im_pos {n : Nat} (hn : 0 < n) (hlt : n < 5) : 0 < (turn^n).im := by
 theorem turn_ne_one {n : Nat} (hn : 0 < n) (hlt : n < 10) : turn^n ≠ 1 := by
   interval_cases n <;> unfold turn <;> have := fifth <;> have := rel <;> grind only
 
-private theorem Sector.angle_bounds (s : Sector) :
+theorem Sector.angle_bounds (s : Sector) :
     0 < s.1.shape.angle s.2 ∧ s.1.shape.angle s.2 < 5 := by
   obtain ⟨⟨k,_,_,_⟩,c⟩ := s
   cases k <;> cases c <;> norm_num [Shape.angle]
@@ -80,7 +80,7 @@ private theorem Sector.parallelogram (s : Sector) :
   rw [← s.turn_eq]; obtain ⟨t,c⟩ := s
   cases c <;> simp [Corner.next,Corner.prev,Tile.point,Sector.ray] <;> ring
 
-private theorem Sector.box (s : Sector) {a b : ℝ} (ha : a ∈ Set.Icc 0 1)
+theorem Sector.box (s : Sector) {a b : ℝ} (ha : a ∈ Set.Icc 0 1)
     (hb : b ∈ Set.Icc 0 1) :
     s.1.point s.2 + (a : ℂ)*s.ray + (b : ℂ)*(s.ray*turn^(s.1.shape.angle s.2)) ∈
       s.1.region := by
