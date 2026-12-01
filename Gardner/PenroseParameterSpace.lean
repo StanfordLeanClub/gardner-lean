@@ -1,7 +1,7 @@
 module
 public import Gardner.PenroseCongruence
 public import Gardner.PenroseParameterDensity
-import Mathlib.Analysis.Real.Cardinality
+public import Mathlib.Analysis.Real.Cardinality
 
 /-! The space of marked P3 tilings modulo Euclidean congruence. -/
 @[expose] public section
@@ -75,13 +75,11 @@ private def realFamily (x : ℝ) : GridParameter where
   endpoint_balanced := regularOffset_sum
   regular := regularOffset_no_triple
 
-/-- A real discrepancy ranges over the whole real line. Each congruence class
-admits only countably many such values, even after changing the grid origin. -/
-theorem uncountably_many_P3_tilings : Uncountable TilingSpace := by
-  apply (uncountable_iff_not_countable _).mpr
-  intro count
-  let : Countable TilingSpace := count
-  let : Countable ParameterSpace := parameterSpaceEquiv.injective.countable
+open Cardinal
+
+/-- The discrepancy covers the real line when we range over congruence
+classes and the countably many frame and label choices for each class. -/
+private theorem continuum_le_parameterSpace : 𝔠 ≤ #ParameterSpace := by
   let D (w : ParameterSpace × AxisFrame × Labels) :=
     discrepancy (fun j => (w.2.1.parameter w.1.out).offset j + (w.2.2 j : ℝ)) 1
   have onto : Function.Surjective D := by
@@ -94,6 +92,31 @@ theorem uncountably_many_P3_tilings : Uncountable TilingSpace := by
       simp only [hz,GridParameter.shift]
       linear_combination Frame.proj_step z 1
     simpa [realFamily,discrepancy] using h.symm
-  exact (not_countable (α := ℝ)) onto.countable
+  have cover := mk_le_of_surjective onto
+  rw [mk_real, ← mul_def] at cover
+  by_contra! smaller
+  exact (not_lt_of_ge cover) (mul_lt_of_lt aleph0_le_continuum smaller
+    (mk_le_aleph0.trans_lt aleph0_lt_continuum))
+
+/-- There are exactly continuum many whole-plane arrow-matched P3 tilings
+up to Euclidean congruence, including reflections. -/
+theorem cardinal_P3_tilings : #TilingSpace = 𝔠 := by
+  rw [← parameterSpaceEquiv.cardinal_eq]
+  refine le_antisymm (mk_quotient_le.trans ?_) continuum_le_parameterSpace
+  let coordinates (p : GridParameter) := (p.offset, p.endpoint)
+  have inj : Function.Injective coordinates := by
+    rintro ⟨γ,θ,hγ,hθ,rθ⟩ ⟨δ,τ,hδ,hτ,rτ⟩ h
+    obtain ⟨rfl,rfl⟩ := Prod.mk.inj h
+    rfl
+  apply (mk_le_of_injective inj).trans
+  have five : #(Index → ℝ) = 𝔠 := by
+    rw [← power_def, mk_real, mk_fin, power_natCast]
+    exact power_nat_eq aleph0_le_continuum (by decide)
+  change #((Index → ℝ) × (Index → ℝ)) ≤ 𝔠
+  rw [← mul_def, five, continuum_mul_self]
+
+theorem uncountably_many_P3_tilings : Uncountable TilingSpace := by
+  rw [← aleph0_lt_mk_iff, cardinal_P3_tilings]
+  exact aleph0_lt_continuum
 
 end Gardner.Penrose.Inflation
