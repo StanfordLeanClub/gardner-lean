@@ -81,7 +81,7 @@ theorem regular_iff_discrepancy {γ : Index → ℝ} (bal : ∑ l, γ l = 0) :
     obtain ⟨i,a,b,e⟩ := resonant_of_irregular bal bad
     exact h i a b e
 
-private theorem discrepancy_triple {γ : Index → ℝ} (bal : ∑ l, γ l = 0) (i : Index) :
+theorem discrepancy_triple {γ : Index → ℝ} (bal : ∑ l, γ l = 0) (i : Index) :
     discrepancy (triple γ) i = -ratio*discrepancy γ i := by
   have sum := five_sum γ i
   rw [bal] at sum

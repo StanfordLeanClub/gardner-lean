@@ -25,7 +25,7 @@ theorem evalLabel_basis (base i : Index) : evalLabel base (basis i) = direction 
 
 theorem evalLabel_zero (base : Index) : evalLabel base 0 = 0 := by simp [evalLabel]
 
-private theorem dirs_sum (base : Index) : ∑ j : Index, direction (base+j) = 0 := by
+theorem dirs_sum (base : Index) : ∑ j : Index, direction (base+j) = 0 := by
   have shift (j : Index) : direction (base+j) = direction base * direction j := by
     simp only [direction, Fin.val_add, ← pow_add]
     exact (pow_eq_pow_mod _ primitive.pow_eq_one).symm

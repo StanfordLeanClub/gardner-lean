@@ -51,7 +51,7 @@ theorem label_eq_of_eval_height {k m : Labels} (i : Index)
   change k j - m j = d 4 at hj
   omega
 
-private theorem same_crossing_label (i : Index) (thin upper second : Bool) {k m : Labels}
+theorem same_crossing_label (i : Index) (thin upper second : Bool) {k m : Labels}
     (ht : crossingTile i k thin upper second = crossingTile i m thin upper second)
     (hs : ∑ j, k j = ∑ j, m j) : k = m := by
   apply label_eq_of_eval_height i _ hs

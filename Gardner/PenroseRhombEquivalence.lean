@@ -71,22 +71,22 @@ theorem pentagrid_rhombs_in_robinson {γ : Index → ℝ} (reg : Regular γ) (ba
   obtain ⟨u,hu,rfl⟩ := copy _ ht
   exact ⟨parentCorners u,(robinsonRhomb_iff_parent _).mpr ⟨u,hu,rfl⟩,g.parent_image u⟩
 
-private def Similarity.compose (g h : Similarity) : Similarity :=
+def Similarity.compose (g h : Similarity) : Similarity :=
   ⟨g.mirror.xor h.mirror, g.factor * reflect g.mirror h.factor,
     mul_ne_zero g.factor_ne (by cases e : g.mirror <;> simp [reflect,h.factor_ne]),
     g.act h.origin⟩
 
-private theorem Similarity.compose_act (g h : Similarity) (z : ℂ) :
+theorem Similarity.compose_act (g h : Similarity) (z : ℂ) :
     (g.compose h).act z = g.act (h.act z) := by
   cases eg : g.mirror <;> cases eh : h.mirror <;>
     simp [Similarity.compose,Similarity.act,reflect,eg,eh] <;> ring
 
-private def Similarity.inverse (g : Similarity) : Similarity :=
+def Similarity.inverse (g : Similarity) : Similarity :=
   ⟨g.mirror, reflect g.mirror g.factor⁻¹,
     by cases e : g.mirror <;> simp [reflect,g.factor_ne],
     -reflect g.mirror (g.factor⁻¹ * g.origin)⟩
 
-private theorem Similarity.inverse_act (g : Similarity) (z : ℂ) :
+theorem Similarity.inverse_act (g : Similarity) (z : ℂ) :
     g.inverse.act (g.act z) = z := by
   cases eg : g.mirror <;> simp [Similarity.inverse,Similarity.act,reflect,eg,mul_add,
     g.factor_ne]

@@ -102,7 +102,7 @@ theorem Tile.place_point (u z : ℂ) (unit : ‖u‖=1) (t : Tile) (c : Corner) 
     (t.place u z unit).point c = u*t.point c+z := by
   cases c <;> simp [Tile.place,Tile.point] <;> ring
 
-private theorem placed_half {g : Similarity} (mirror : g.mirror = false) (unit : ‖g.factor‖=1)
+theorem placed_half {g : Similarity} (mirror : g.mirror = false) (unit : ‖g.factor‖=1)
     (t : Tile) (b : Bool) :
     asHalf (t.place g.factor g.origin unit) b = mapTriangle g.map (asHalf t b) := by
   have shape : (t.place g.factor g.origin unit).shape = t.shape := rfl

@@ -19,7 +19,7 @@ def crossingGap (γ : Index → ℝ) (i : Index) (k : Labels) (thin : Bool) (l :
 def gapVelocity (η : Index → ℝ) (i : Index) (thin : Bool) (l : Index) : ℝ :=
   interpolate ratio thin (η i) (η (i+step thin)) l - η (i+l)
 
-private theorem projection_interp (z : ℂ) (i : Index) (thin : Bool) (l : Index) :
+theorem projection_interp (z : ℂ) (i : Index) (thin : Bool) (l : Index) :
     projection z (i+l) =
       interpolate ratio thin (projection z i) (projection z (i+step thin)) l := by
   rw [Frame.projection_eq z i l]
@@ -72,7 +72,7 @@ ordinary pentagrids. -/
 def ResolvedTriangle (γ η : Index → ℝ) (t : Tile) : Prop :=
   ∃ i k thin upper second, ResolvedCrosses γ η i k thin upper ∧ t = crossingTile i k thin upper second
 
-private theorem regular_gap_ne {γ : Index → ℝ} (reg : Regular γ) (i : Index) (k : Labels)
+theorem regular_gap_ne {γ : Index → ℝ} (reg : Regular γ) (i : Index) (k : Labels)
     (thin : Bool) {l : Index} (h₀ : l ≠ 0) (hs : l ≠ step thin) (m : ℤ) :
     crossingGap γ i k thin l ≠ m := by
   let s := step thin

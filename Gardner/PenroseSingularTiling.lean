@@ -11,13 +11,13 @@ noncomputable section
 namespace Gardner.Penrose.Inflation
 open Gardner.Robinson Bridge Set Filter Topology
 
-private def phase (γ θ : Index → ℝ) (ε : ℝ) (j : Index) := γ j + ε*(θ j-γ j)
+def phase (γ θ : Index → ℝ) (ε : ℝ) (j : Index) := γ j + ε*(θ j-γ j)
 
-private theorem phase_balanced {γ θ : Index → ℝ} (bγ : ∑ j, γ j = 0) (bθ : ∑ j, θ j = 0)
+theorem phase_balanced {γ θ : Index → ℝ} (bγ : ∑ j, γ j = 0) (bθ : ∑ j, θ j = 0)
     (ε : ℝ) : ∑ j, phase γ θ ε j = 0 := by
   simp [phase,Finset.sum_add_distrib,← Finset.mul_sum,Finset.sum_sub_distrib,bγ,bθ]
 
-private theorem regular_phase_sequence {γ θ : Index → ℝ} (bγ : ∑ j, γ j = 0)
+theorem regular_phase_sequence {γ θ : Index → ℝ} (bγ : ∑ j, γ j = 0)
     (bθ : ∑ j, θ j = 0) (rθ : Regular θ) :
     ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝[>] 0) ∧ ∀ n, ε n ≤ 1 ∧ 0 < ε n ∧ Regular (phase γ θ (ε n)) := by
   let exception (p : Index × ℤ × ℤ) : ℝ :=
