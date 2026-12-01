@@ -4,3 +4,6 @@ import Gardner.Quilt
 import Gardner.Probability
 import Gardner.UnexpectedHanging
 import Gardner.Langford
+import Gardner.Hexaflexagon
+import Gardner.PenrosePlane
+import Gardner.PenroseTiling

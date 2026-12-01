@@ -1,6 +1,6 @@
 # Gardner puzzles in Lean
 
-Puzzles, paradoxes, and geometric constructions from Martin Gardner’s *Mathematical Games* column, formalized in Lean 4. Build the collection with `lake build` from the project directory. The Lean version is pinned in `lean-toolchain`.
+Puzzles, paradoxes, and geometric constructions from Martin Gardner’s *Mathematical Games* column, formalized in Lean 4. With Elan installed, run `lake exe cache get` from the project directory to fetch compiled mathlib dependencies, then `lake build` to check the collection. The project pins both Lean and mathlib.
 
 ### The Impossible Puzzle
 
@@ -37,7 +37,7 @@ EEEEEEJJKKIII
 EEEEEEJJKKIII
 ```
 
-The theorem `optimum` proves minimality for every list of grid-aligned squares covering each cell exactly once. The search takes the first uncovered cell in row order, starting at the bottom left. In any completion, that cell must be the bottom-left corner of its tile, so trying each legal side length there covers every possibility. Lean’s kernel checks the pictured witness and the proof of search completeness. The final evaluation ruling out ten pieces uses `native_decide`, which also trusts Lean’s compiler. [Gardner’s column](https://www.scientificamerican.com/article/mathematical-games-1966-09/) · [Lean source](Gardner/Quilt.lean)
+The theorem `optimum` proves minimality for every list of grid-aligned squares covering each cell exactly once. For the lower bound, the proof branches on which square covers a particular cell. At each of the 56 leaves, signed integer weights on the remaining cells certify that the whole board weighs more than the allowed number of squares could cover. Lean’s kernel checks every weight bound, every branch, and the explicit 11-square witness. [Gardner’s column](https://www.scientificamerican.com/article/mathematical-games-1966-09/) · [Optimality theorem](Gardner/Quilt.lean) · [Certificate verifier](Gardner/QuiltVerifier.lean)
 
 ### The boy–girl paradox and the three prisoners
 
@@ -52,3 +52,15 @@ In a calendar of `n` possible days starting at zero, a prisoner learns each morn
 ### Langford’s problem
 
 Arrange two copies of each number from 1 to `n` so that exactly `k` entries separate the two copies of `k`. The theorem `exists_pairing_iff` gives the complete classification: solutions exist precisely for orders congruent to 0 or 3 modulo 4. Summing the positions proves necessity. A formula for the first position of each label constructs a solution at every admissible positive order. At order three, the only sequences are **231213** and its reversal **312132**. [Davies’s construction](https://doi.org/10.1017/S0025557200041693) · [Lean source](Gardner/Langford.lean)
+
+### Hexaflexagons
+
+A pinch flex opens alternating folded stacks of paper triangles, called pats. The model records the leaves and their orientations inside each pat. Lean proves that a legal pinch preserves every leaf and admits an inverse. Starting with the nine-leaf trihexaflexagon gives three faces. Starting with the eighteen-leaf hexahexaflexagon gives six faces and nine folded positions up to rotation and turnover. The twelve-step Tuckerman traverse shows three faces three times each and the other three once each. [Gardner’s column](https://www.scientificamerican.com/article/flexagons/) · [Sherman's pat notation](https://www.gathering4gardner.org/g4g10gift/science/Sherman_Scott-Flex_Theory.pdf) · [Lean source](Gardner/Hexaflexagon.lean)
+
+### Penrose tilings
+
+The Robinson substitution cuts thin and thick golden triangles into two and three smaller triangles respectively. Lean proves coverage, disjoint interiors, preservation of the two shapes, and exact tile counts at any finite depth. To reach the whole plane, the construction finds a smaller copy of a thick triangle in its own interior after four subdivisions. Expanding about that fixed point gives nested patches of tiles at a common scale. Their union covers every point of the real plane with disjoint tile interiors. [Subdivision rules](https://preshing.com/20110831/penrose-tiling-explained/) · [Subdivision proofs](Gardner/PenroseSubdivision.lean) · [Plane tiling](Gardner/PenrosePlane.lean)
+
+In de Bruijn’s pentagrid construction, the five strip indices of a mesh give its dual vertex in the complex plane. The second cyclotomic embedding sends every vertex into a bounded disk. A nonzero translation of the vertex set would produce an unbounded arithmetic progression in that disk. Lean proves this obstruction for every offset and gives an explicit sum-zero offset with no triple crossing. [De Bruijn’s paper](https://new.math.uiuc.edu/oldnew/quasicrystals/papers/debruijnPenrose.pdf) · [Aperiodicity proof](Gardner/Penrose.lean) · [Regular pentagrid](Gardner/PenroseRegular.lean)
+
+At a crossing, the four incident mesh labels give the corners of a rhomb. For the explicit pentagrid, `rhombs_cover` proves that these rhombs cover the complex plane, `rhombs_disjoint` proves that distinct tiles have disjoint interiors, and `rhombs_aperiodic` rules out every nonzero translation preserving the unlabelled tiles. The coverage proof minimizes a convex function built from the five grid projections. Its supporting slopes at a minimizer place the target point inside a dual cell. [Rhomb tiling theorems](Gardner/PenroseTiling.lean) · [Coverage proof](Gardner/PenroseCover.lean)
