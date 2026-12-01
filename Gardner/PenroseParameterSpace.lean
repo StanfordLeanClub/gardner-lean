@@ -1,5 +1,5 @@
 module
-public import Gardner.PenroseCongruence
+public import Gardner.PenroseBinaryParameters
 public import Gardner.PenroseParameterDensity
 public import Mathlib.Analysis.Real.Cardinality
 
@@ -68,41 +68,22 @@ def parameterSpaceEquiv : ParameterSpace ≃ TilingSpace := by
       refine ⟨⟨false,u,by intro h; simp [h] at un,z⟩,un,?_⟩
       rw [← place_halves T.val u z un]; exact congrArg halves e
 
-private def realFamily (x : ℝ) : GridParameter where
-  offset := ![0,0,x,-x,0]
-  endpoint := regularOffset
-  balanced := by simp [Fin.sum_univ_succ]
-  endpoint_balanced := regularOffset_sum
-  regular := regularOffset_no_triple
+/-- An explicit embedding of infinite binary sequences into the congruence
+classes of regular P3 tilings. -/
+def binaryTilingEmbedding : (ℕ → Bool) ↪ TilingSpace where
+  toFun s := Quotient.mk tilingSetoid (binaryPentagrid s).tiling
+  inj' := fun {s t} eq => (binaryPentagrid_congruent_iff s t).mp (Quotient.exact eq)
 
 open Cardinal
-
-/-- The discrepancy covers the real line when we range over congruence
-classes and the countably many frame and label choices for each class. -/
-private theorem continuum_le_parameterSpace : 𝔠 ≤ #ParameterSpace := by
-  let D (w : ParameterSpace × AxisFrame × Labels) :=
-    discrepancy (fun j => (w.2.1.parameter w.1.out).offset j + (w.2.2 j : ℝ)) 1
-  have onto : Function.Surjective D := by
-    intro x
-    let a : ParameterSpace := Quotient.mk _ (realFamily x)
-    obtain ⟨f,m,hm,⟨z,hz⟩,_⟩ := (show EquivalentParameters a.out (realFamily x) from Quotient.exact (Quotient.out_eq a))
-    refine ⟨(a,f,m),?_⟩
-    have h : discrepancy (realFamily x).offset 1 = D (a,f,m) := by
-      dsimp only [D,discrepancy]
-      simp only [hz,GridParameter.shift]
-      linear_combination Frame.proj_step z 1
-    simpa [realFamily,discrepancy] using h.symm
-  have cover := mk_le_of_surjective onto
-  rw [mk_real, ← mul_def] at cover
-  by_contra! smaller
-  exact (not_lt_of_ge cover) (mul_lt_of_lt aleph0_le_continuum smaller
-    (mk_le_aleph0.trans_lt aleph0_lt_continuum))
 
 /-- There are exactly continuum many whole-plane arrow-matched P3 tilings
 up to Euclidean congruence, including reflections. -/
 theorem cardinal_P3_tilings : #TilingSpace = 𝔠 := by
+  refine le_antisymm ?_ (by
+    simpa only [← power_def,mk_bool,mk_nat,two_power_aleph0] using
+      mk_le_of_injective binaryTilingEmbedding.injective)
   rw [← parameterSpaceEquiv.cardinal_eq]
-  refine le_antisymm (mk_quotient_le.trans ?_) continuum_le_parameterSpace
+  apply mk_quotient_le.trans
   let coordinates (p : GridParameter) := (p.offset, p.endpoint)
   have inj : Function.Injective coordinates := by
     rintro ⟨γ,θ,hγ,hθ,rθ⟩ ⟨δ,τ,hδ,hτ,rτ⟩ h
