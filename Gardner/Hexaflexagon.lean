@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # The Tuckerman traverse
@@ -15,6 +17,8 @@ pat order and choose as positive the side uppermost in the initial stack.
 The flex dynamics use only hinges, stack order and orientation. Gardner's
 December 1956 *Scientific American* article describes the twelve-flex traverse.
 -/
+
+@[expose] public section
 
 namespace Gardner.Hexaflexagon
 
@@ -80,8 +84,8 @@ theorem undo_pinch {s t : Hex} (ok : s.pinch = some t) :
   subst t
   simp [Hex.over, Hex.pinch, Pat.flip]
 
-private def leaf (i : Nat) : Pat := .leaf i
-private def doublet (i : Nat) : Pat := .fold (leaf i) (leaf (i+1))
+def leaf (i : Nat) : Pat := .leaf i
+def doublet (i : Nat) : Pat := .fold (leaf i) (leaf (i+1))
 
 def trihexa : Hex :=
   ⟨doublet 1, leaf 3, doublet 4, leaf 6, doublet 7, leaf 9⟩

@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # Cut the Cube
@@ -12,6 +14,8 @@ Starting from a rectangular block, a plane that splits the block without
 entering any cell must coincide with an internal cell face. Tangencies and
 misses have the same effect on the partition.
 -/
+
+@[expose] public section
 
 namespace Gardner.Cube
 
@@ -94,7 +98,7 @@ private theorem together_of_missing (p : Plane) (passes : List Pass) (s : State)
     apply ih _ _ missing.2
     simp only [applyPass, ← together, same_side p _ missing.1]
 
-private def faces : List (Option Plane) :=
+def faces : List (Option Plane) :=
   [some xLow, some xHigh, some yLow, some yHigh, some zLow, some zHigh]
 
 theorem six_le_number_of_passes (passes : List Pass) (h : Finished (run passes initial)) :

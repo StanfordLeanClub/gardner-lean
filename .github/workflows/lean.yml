@@ -1,0 +1,20 @@
+name: Lean
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          use-github-cache: false
+      - name: Build and time the pinned project
+        run: time lake build
+      - name: Check theorem dependencies
+        run: lake env lean scripts/CheckAxioms.lean

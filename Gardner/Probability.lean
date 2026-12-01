@@ -1,8 +1,12 @@
-import Std
+module
+
+public import Std
 
 /-! Exact conditional probabilities for Gardner's two reporting puzzles.
 The list contains equally probable elementary outcomes. Repetition gives
 integer weights. An impossible observation has no posterior. -/
+
+@[expose] public section
 
 namespace Gardner
 

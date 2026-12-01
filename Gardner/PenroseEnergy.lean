@@ -24,7 +24,7 @@ theorem continuous_energy (γ : Index → ℝ) : Continuous (energy γ) := by
 
 /-- Twice the sum of the orthogonal projections onto the five axes is five
 times the original vector. The second Fourier mode vanishes. -/
-private theorem reconstruction (z : ℂ) :
+theorem reconstruction (z : ℂ) :
     ∑ j : Index, (2 * projection z j) • direction j = (5 : ℝ) • z := by
   have hn := Complex.norm_eq_one_of_pow_eq_one primitive.pow_eq_one (by decide)
   have hs : ∑ j : Index, (root^2)^j.val = 0 := by

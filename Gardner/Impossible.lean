@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # The Impossible Puzzle
@@ -10,6 +12,8 @@ Only the words of the conversation are public announcements. The model
 assigns no informational significance to the length of the pauses.
 -/
 
+@[expose] public section
+
 namespace Gardner.Impossible
 
 abbrev World := Nat × Nat
@@ -18,7 +22,7 @@ def sum (w : World) : Nat := w.1 + w.2
 def product (w : World) : Nat := w.1 * w.2
 
 /-- Index the possible worlds by what a player observes. -/
-private def informationSets (observe : World → Nat) :
+def informationSets (observe : World → Nat) :
     List World → Std.TreeMap Nat (List World)
   | [] => ∅
   | w :: ws =>

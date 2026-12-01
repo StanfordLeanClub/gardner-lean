@@ -1,4 +1,8 @@
-import Gardner.QuiltCertificate
+module
+
+public import Gardner.QuiltCertificate
+
+@[expose] public section
 
 namespace Gardner.Quilt
 

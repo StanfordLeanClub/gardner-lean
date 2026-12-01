@@ -1,4 +1,6 @@
-import Gardner.LangfordParity
+module
+
+public import Gardner.LangfordParity
 
 /-!
 # Langford pairings
@@ -11,6 +13,8 @@ Reference: R. O. Davies, "On Langford's Problem (II)", The Mathematical
 Gazette 43 (1959), 253–255. John Miller gives the block pattern at
 https://dialectrix.com/langford/ROD-perl.html.
 -/
+
+@[expose] public section
 
 namespace Gardner.Langford
 

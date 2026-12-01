@@ -1,4 +1,8 @@
-import Gardner.LangfordModel
+module
+
+public import Gardner.LangfordModel
+
+@[expose] public section
 
 namespace Gardner.Langford
 

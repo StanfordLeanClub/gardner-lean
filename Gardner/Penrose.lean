@@ -117,39 +117,63 @@ private theorem star_bound {γ : Index → ℝ} {z : ℂ} {k : Index → ℤ} (h
       linarith [(hk j).2]
     _ = 5 := by simp
 
-/-- Even a one-sided translation inclusion forces the translation to vanish.
-For nonsingular offsets of sum zero these are the mesh vertices of P3. -/
-theorem no_translation_period (γ : Index → ℝ) (t : ℂ)
-    (period : ∀ x ∈ vertices γ, x + t ∈ vertices γ) : t = 0 := by
-  let a := code (address γ 0)
-  have start : dualVertex γ 0 ∈ vertices γ := ⟨0, _, ceil_mesh γ 0, rfl⟩
-  obtain ⟨z, k, _, hz⟩ := period (dualVertex γ 0) start
-  let d := code k - a
-  have hd : aeval root d = t := by
-    change aeval root (code k) = aeval root a + t at hz
-    simp [d, hz]
-  have orbit (n : ℕ) : aeval root (a + n • d) ∈ vertices γ := by
+/-- Every two vertices can be placed together in a pentagrid by a translation.
+The offset and the translation may both depend on the pair. This weaker
+consequence of finite-patch occurrence suffices for the period obstruction. -/
+def PairwisePentagrid (V : Set ℂ) : Prop :=
+  ∀ x ∈ V, ∀ y ∈ V, ∃ (γ : Index → ℝ) (u : ℂ),
+    x + u ∈ vertices γ ∧ y + u ∈ vertices γ
+
+private theorem internal_difference {γ : Index → ℝ} {x y : ℂ}
+    (hx : x ∈ vertices γ) (hy : y ∈ vertices γ) :
+    ∃ d : ℤ[X], aeval root d = y - x ∧ ‖aeval (root^2) d‖ ≤ 10 := by
+  obtain ⟨_, k, hk, rfl⟩ := hx
+  obtain ⟨_, l, hl, rfl⟩ := hy
+  refine ⟨code l - code k, map_sub .., ?_⟩
+  rw [map_sub]
+  have h := norm_sub_le (aeval (root^2) (code l) - center γ)
+    (aeval (root^2) (code k) - center γ)
+  rw [sub_sub_sub_cancel_right] at h
+  linarith [star_bound hl, star_bound hk]
+
+/-- Uniform boundedness of the internal differences rules out a period even
+when each finite patch is witnessed by a different pentagrid. -/
+theorem pairwisePentagrid_aperiodic {V : Set ℂ} (nonempty : V.Nonempty)
+    (occurs : PairwisePentagrid V) (t : ℂ)
+    (period : ∀ x ∈ V, x + t ∈ V) : t = 0 := by
+  obtain ⟨x, hx⟩ := nonempty
+  have diff (y : ℂ) (hy : y ∈ V) :
+      ∃ d : ℤ[X], aeval root d = y - x ∧ ‖aeval (root^2) d‖ ≤ 10 := by
+    obtain ⟨γ, u, a, b⟩ := occurs x hx y hy
+    simpa only [add_sub_add_right_eq_sub] using internal_difference a b
+  obtain ⟨d, hd, _⟩ := diff _ (period x hx)
+  rw [add_sub_cancel_left] at hd
+  have orbit (n : ℕ) : x + n • t ∈ V := by
     induction n with
-    | zero => simpa [dualVertex, a] using start
-    | succ n ih => simpa only [succ_nsmul, ← add_assoc, map_add, map_nsmul, hd] using period _ ih
-  have bounded (n : ℕ) :
-      ‖aeval (root^2) (a + n • d) - center γ‖ ≤ 5 := by
-    obtain ⟨w, l, hl, hw⟩ := orbit n
-    rw [← (same_relations _ _).mp hw]
-    exact star_bound hl
+    | zero => simpa using hx
+    | succ n ih => simpa only [succ_nsmul, ← add_assoc] using period _ ih
+  have bound (n : ℕ) : (n : ℝ) * ‖aeval (root^2) d‖ ≤ 10 := by
+    obtain ⟨p, hp, hb⟩ := diff _ (orbit n)
+    have he : aeval root p = aeval root (n • d) := by
+      simpa only [map_nsmul, hd, add_sub_cancel_left] using hp
+    rw [(same_relations _ _).mp he, map_nsmul, nsmul_eq_mul, norm_mul,
+      Complex.norm_natCast] at hb
+    exact hb
   by_contra ht
   have hstar : aeval (root^2) d ≠ 0 := by
     intro h
     exact ht (hd ▸ (by simpa using (same_relations d 0).mpr (by simpa using h)))
-  obtain ⟨n, hn⟩ := exists_nat_gt ((5 + ‖aeval (root^2) a - center γ‖) / ‖aeval (root^2) d‖)
-  have large := (div_lt_iff₀ (norm_pos_iff.mpr hstar)).mp hn
-  have triangle := norm_sub_le (aeval (root^2) (a + n • d) - center γ)
-    (aeval (root^2) a - center γ)
-  have hb := bounded n
-  rw [sub_sub_sub_cancel_right, map_add, add_sub_cancel_left, map_nsmul, nsmul_eq_mul,
-    norm_mul, Complex.norm_natCast] at triangle
-  simp only [map_add, nsmul_eq_mul, map_mul, map_natCast] at hb triangle
-  linarith
+  obtain ⟨n, hn⟩ := exists_nat_gt (10 / ‖aeval (root^2) d‖)
+  exact (not_lt_of_ge (bound n)) ((div_lt_iff₀ (norm_pos_iff.mpr hstar)).mp hn)
+
+/-- Even a one-sided translation inclusion forces the translation to vanish.
+For nonsingular offsets of sum zero these are the mesh vertices of P3. -/
+theorem no_translation_period (γ : Index → ℝ) (t : ℂ)
+    (period : ∀ x ∈ vertices γ, x + t ∈ vertices γ) : t = 0 := by
+  apply pairwisePentagrid_aperiodic _ _ t period
+  · exact ⟨_, 0, _, ceil_mesh γ 0, rfl⟩
+  · intro x hx y hy
+    exact ⟨γ, 0, by simpa using hx, by simpa using hy⟩
 
 /-- A mesh vertex can acquire a unit edge in direction j precisely at a
 boundary of the j-th strip. -/

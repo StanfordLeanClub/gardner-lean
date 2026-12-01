@@ -86,7 +86,7 @@ private theorem scaled_projection {z : ℂ} {j : Index} (h : OnLine regularOffse
     change projection z j + 1 / 5 = (address regularOffset z j : ℝ) at h
     linarith
 
-private theorem three_indices : ∀ i j k : Index, i ≠ j → j ≠ k → k ≠ i →
+theorem three_indices : ∀ i j k : Index, i ≠ j → j ≠ k → k ≠ i →
     ∃ m d : Index, (d = 1 ∨ d = 2) ∧ ∀ l : Index, l = m-d ∨ l = m ∨ l = m+d →
       l = i ∨ l = j ∨ l = k := by decide +kernel
 

@@ -1,4 +1,6 @@
-import Gardner.Cube
+module
+
+public import Gardner.Cube
 
 /-!
 # Straight saw planes
@@ -8,6 +10,8 @@ plane over a linearly ordered commutative ring. For a whole unit cube to lie
 in a closed half-space it suffices to test its eight vertices. Distinct pieces
 can be positioned independently for each pass.
 -/
+
+@[expose] public section
 
 namespace Gardner.Cube
 open Plane Std Lean.Grind
@@ -26,20 +30,20 @@ structure SawPlane (K : Type) [Zero K] where
 abbrev Corner := Bool × Bool × Bool
 abbrev GridVertex := Fin 4 × Fin 4 × Fin 4
 
-private def endpoint (i : Fin 3) (high : Bool) : Fin 4 :=
+def endpoint (i : Fin 3) (high : Bool) : Fin 4 :=
   if high then i.succ else i.castSucc
 
 def vertex (cell : Cell) (off : Corner) : GridVertex :=
   (endpoint cell.1 off.1, endpoint cell.2.1 off.2.1, endpoint cell.2.2 off.2.2)
 
 /-- The four vertex coordinates are −1, 0, 1, 2, so the center is [0,1]³. -/
-private def term (i : Fin 4) (a : K) : K :=
+def term (i : Fin 4) (a : K) : K :=
   if i == 0 then -a else if i == 1 then 0 else if i == 2 then a else a + a
 
 def SawPlane.eval (saw : SawPlane K) (v : GridVertex) : K :=
   term v.1 saw.a + term v.2.1 saw.b + term v.2.2 saw.c + saw.d
 
-private def faceCorner (p : Plane) (neighborSide u v : Bool) : Corner :=
+def faceCorner (p : Plane) (neighborSide u v : Bool) : Corner :=
   match p with
   | xLow => (neighborSide, u, v)
   | xHigh => (!neighborSide, u, v)

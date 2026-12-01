@@ -1,10 +1,14 @@
-import Gardner.QuiltVerifier
+module
+
+public import Gardner.QuiltVerifier
 
 /-! # Lower-bound certificate for Mrs. Perkins's quilt
 
 The split nodes enumerate possible tiles containing one chosen cell. At a
 leaf, a packed table of prefix weights and a per-square weight limit certify that the remaining tile budget cannot cover the board.
 All numerical checks use Lean kernel reduction. -/
+
+@[expose] public section
 
 namespace Gardner.Quilt
 

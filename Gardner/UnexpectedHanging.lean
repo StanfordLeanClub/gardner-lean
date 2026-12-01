@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # The unexpected hanging
@@ -12,6 +14,8 @@ Cf. Martin Gardner, *Mathematical Games*, doi:10.1038/scientificamerican0363-144
 Timothy Y. Chow, *The Surprise Examination or Unexpected Hanging Paradox*,
 doi:10.1080/00029890.1998.12004847. The results below give two readings of the epistemic promise.
 -/
+
+@[expose] public section
 
 namespace Gardner.UnexpectedHanging
 

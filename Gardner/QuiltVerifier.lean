@@ -1,10 +1,14 @@
-import Std
+module
+
+public import Std
 
 /-! # Mrs. Perkins's quilt
 
 The board consists of 13 by 13 unit cells. Pieces have integral coordinates
 and side lengths and are parallel to the sides of the board. A tiling is an
 arbitrary list of pieces covering each cell exactly once. -/
+
+@[expose] public section
 
 namespace Gardner.Quilt
 
@@ -43,10 +47,10 @@ theorem eleven_squares_suffice : IsQuilt exampleQuilt ∧ exampleQuilt.length = 
 
 /-- In row-major order, an origin square is a run of ones in each of its
 rows. The final shift translates it to the specified coordinates. -/
-private def stamp (k : Nat) : Nat :=
+def stamp (k : Nat) : Nat :=
   (2 ^ k - 1) * ((2 ^ (13 * k) - 1) / 8191)
 
-private def mask (s : Square) : Nat := stamp s.side <<< (13 * s.y + s.x)
+def mask (s : Square) : Nat := stamp s.side <<< (13 * s.y + s.x)
 
 private def placements : List (Nat × Square) :=
   (List.range 13).flatMap (fun x => (List.range 13).flatMap (fun y =>
@@ -68,7 +72,7 @@ local macro "placement_numerals%" : term => do
           xs := xs.push (← `(($(lit bits), Square.mk $(lit x) $(lit y) $(lit k))))
   `([$xs,*])
 
-private def masks : List (Nat × Square) := placement_numerals%
+def masks : List (Nat × Square) := placement_numerals%
 
 private theorem masks_eq : masks = placements := by decide +kernel
 
@@ -102,18 +106,18 @@ private theorem mask_bit {s : Square} (h : s.Legal) (i : Nat) :
   simp only [mask, Nat.testBit_shiftLeft, stamp_bit hk, Square.covers, Bool.and_eq_true, decide_eq_true_eq]
   omega
 
-private def Covers (ps : List Square) (b : Nat) : Prop :=
+def Covers (ps : List Square) (b : Nat) : Prop :=
   ∀ i, ps.countP (fun s => (mask s).testBit i) = (b.testBit i).toNat
 
 /-- Prefix weights at the 14 by 14 lattice vertices, stored as 16-bit
 unsigned digits. A common offset cancels in every rectangle difference. -/
-private def vertex (packed x y : Nat) : Int :=
+def vertex (packed x y : Nat) : Int :=
   ((packed >>> (16 * (14*y+x))) % 65536 : Nat)
 
-private def rect (p x y w h : Nat) : Int :=
+def rect (p x y w h : Nat) : Int :=
   vertex p (x+w) (y+h) - vertex p x (y+h) - vertex p (x+w) y + vertex p x y
 
-private def scan (f : Nat → Int) : Nat → Int
+def scan (f : Nat → Int) : Nat → Int
   | 0 => 0
   | n+1 => scan f n + f n
 
@@ -150,7 +154,7 @@ private theorem telescope (f : Nat → Int) {lo hi n : Nat} (hl : lo ≤ hi) (hh
     · have he : max lo (min (m+1) hi) = max lo (min m hi) := by omega
       simp [h, he]
 
-private def weight (p b : Nat) : Int := scan (fun y => scan (fun x =>
+def weight (p b : Nat) : Int := scan (fun y => scan (fun x =>
   if b.testBit (13*y+x) then rect p x y 1 1 else 0) 13) 13
 
 private def totalWeight (p : Nat) (ps : List Square) : Int :=

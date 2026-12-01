@@ -44,7 +44,7 @@ def thickAt (scale : ℝ) : Tile :=
 /-- Common squared equal-side length of all tiles at level zero. -/
 def unitSq := width^2 + (1+2*ratio)^2
 
-private theorem shape_thickAt (s : ℝ) (hs : 0 < s) : HasShape (thickAt s) (s^2 * unitSq) := by
+theorem shape_thickAt (s : ℝ) (hs : 0 < s) : HasShape (thickAt s) (s^2 * unitSq) := by
   have : 0 < unitSq := by unfold unitSq; positivity [width_pos]
   refine ⟨mul_pos (sq_pos_of_pos hs) this, ?_, ?_, ?_⟩
   · simp only [thickAt, distanceSq, unitSq]; ring
@@ -56,7 +56,7 @@ private theorem shape_thickAt (s : ℝ) (hs : 0 < s) : HasShape (thickAt s) (s^2
 
 def growth : ℝ := (ratio^4)⁻¹
 
-private theorem growth_gt : 1 < growth := by
+theorem growth_gt : 1 < growth := by
   apply (one_lt_inv₀ (pow_pos ratio_pos _)).mpr
   exact pow_lt_one₀ ratio_pos.le ratio_lt_one (by decide)
 
@@ -304,7 +304,7 @@ theorem tile_shape {t : Tile} (ht : InTiling t) : HasShape t unitSq := by
     rw [cancel, one_pow, one_mul]
   exact eqn ▸ shapes t hn
 
-private theorem origin_inside (n : Nat) : Inside (supertile n).toTriangle (0,0) := by
+theorem origin_inside (n : Nat) : Inside (supertile n).toTriangle (0,0) := by
   have hg : 0 < growth^n := pow_pos (lt_trans zero_lt_one growth_gt) _
   have hw := width_pos
   have hr := ratio_pos
