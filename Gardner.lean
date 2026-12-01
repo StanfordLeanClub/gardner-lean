@@ -1,3 +1,3 @@
 import Gardner.Impossible
-import Gardner.Cube
+import Gardner.CubeGeometry
 import Gardner.Quilt

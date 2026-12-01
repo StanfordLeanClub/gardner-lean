@@ -46,6 +46,7 @@ theorem mem_announceKnowledge {α : Type} [BEq α] [LawfulBEq α] (worlds : List
     w ∈ announceKnowledge worlds observe answer ↔
     w ∈ worlds ∧ ∀ u ∈ worlds, observe u = observe w → answer u = answer w := by
   simp [announceKnowledge, lookup_informationSets]
+  grind
 
 /-- S could guarantee in advance that P did not know the answer.
 For this to hold, *every* original possibility with S's sum must
@@ -105,13 +106,19 @@ def gardnerDialogue : List World :=
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-set_option cbv.maxSteps 5000000 in
 theorem standard_unique : standardDialogue = [(4, 13)] := by
-  cbv
+  decide +kernel
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
+/-- The first call already identifies S's sum as 11. Each of its four
+decompositions is still possible when P reports knowing the sum. -/
+theorem gardner_after_first_call :
+    knewProductHolderWasIgnorant gardnerWorlds sum = [(2, 9), (3, 8), (4, 7), (5, 6)] := by
+  decide +kernel
+
 theorem gardner_inconsistent : gardnerDialogue = [] := by
-  cbv
+  unfold gardnerDialogue
+  rw [gardner_after_first_call]
+  decide +kernel
 
 end Gardner.Impossible

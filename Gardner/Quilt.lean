@@ -36,7 +36,6 @@ def exampleQuilt : List Square :=
   [⟨0,0,7⟩, ⟨7,0,6⟩, ⟨7,6,2⟩, ⟨9,6,4⟩, ⟨0,7,6⟩, ⟨6,7,1⟩,
    ⟨6,8,3⟩, ⟨9,10,1⟩, ⟨10,10,3⟩, ⟨6,11,2⟩, ⟨8,11,2⟩]
 
-set_option maxRecDepth 10000 in
 theorem eleven_squares_suffice : IsQuilt exampleQuilt ∧ exampleQuilt.length = 11 := by
   unfold IsQuilt
   decide
@@ -86,14 +85,16 @@ private theorem remove_square {l r : List Square} {s : Square} {b : Board}
     simp only [List.countP_append, List.countP_cons] at h
     rw [BitVec.getLsbD_and, mask_bit s hi]
     cases hs : s.covers i <;> cases hb : b.getLsbD i <;>
-      simp only [hs, hb, Bool.and_false, Bool.and_true, Bool.toNat_false, Bool.toNat_true, ↓reduceIte, Bool.false_eq_true] at h ⊢ <;> omega
+      simp only [hs, hb, Bool.and_false, Bool.and_true, Bool.toNat_false,
+        Bool.toNat_true, ↓reduceIte, Bool.false_eq_true] at h ⊢ <;> omega
   · intro i
     have h := hc i
     simp only [List.countP_append, List.countP_cons] at h ⊢
     rw [BitVec.getLsbD_and, BitVec.getLsbD_not, mask_bit s i.isLt]
     simp only [i.isLt, decide_true, Bool.true_and]
     cases hs : s.covers i <;> cases hb : b.getLsbD i <;>
-      simp only [hs, hb, Bool.and_false, Bool.and_true, Bool.toNat_false, Bool.toNat_true, ↓reduceIte, Bool.false_eq_true, Bool.not_true, Bool.not_false] at h ⊢ <;> omega
+      simp only [hs, hb, Bool.and_false, Bool.and_true, Bool.toNat_false,
+        Bool.toNat_true, ↓reduceIte, Bool.false_eq_true, Bool.not_true, Bool.not_false] at h ⊢ <;> omega
 
 private theorem search_complete (fuel : Nat) (pieces : List Square) (b : Board)
     (hl : ∀ s ∈ pieces, s.Legal) (hc : CoversBoard pieces b)
@@ -127,9 +128,10 @@ private theorem search_complete (fuel : Nat) (pieces : List Square) (b : Board)
     have hlegal := hl s hs
     obtain ⟨l, r, rfl⟩ := List.mem_iff_append.mp hs
     obtain ⟨hsub, hrest⟩ := remove_square hc
-    have hxy := of_decide_eq_true (show decide _ = true from hsp)
-    change s.x ≤ p % 13 ∧ p % 13 < s.x + s.side ∧
-      s.y ≤ p / 13 ∧ p / 13 < s.y + s.side at hxy
+    have hxy : s.x ≤ p % 13 ∧ p % 13 < s.x + s.side ∧
+        s.y ≤ p / 13 ∧ p / 13 < s.y + s.side := of_decide_eq_true hsp
+    -- The selected tile contains p. Its own bottom-left cell also remains,
+    -- so that cell can be no earlier than p.
     let a := 13 * s.y + s.x
     have sx : s.x < 13 := by have := hlegal.1; have := hlegal.2.2.1; omega
     have ha : a ≤ p := by dsimp [a]; omega
@@ -147,12 +149,13 @@ private theorem search_complete (fuel : Nat) (pieces : List Square) (b : Board)
       have he := congrArg (fun z : Board => z.getLsbD a) hsub
       simp [abit, hz] at he
     rw [ap] at ax ay
-    have next := ih (l ++ r) (b &&& ~~~(mask s))
-      (by intro t ht; apply hl; simpa only [List.mem_append, List.mem_cons] using
-            (by rcases List.mem_append.mp ht with h | h
-                · exact Or.inl h
-                · exact Or.inr (Or.inr h) : t ∈ l ∨ t = s ∨ t ∈ r))
-      hrest (by simp at hn ⊢; omega)
+    have remainingLegal : ∀ t ∈ l ++ r, t.Legal := by
+      intro t ht
+      apply hl
+      simp only [List.mem_append, List.mem_cons] at ht ⊢
+      grind
+    have next := ih (l ++ r) (b &&& ~~~(mask s)) remainingLegal hrest
+      (by simp at hn ⊢; omega)
     simp only [search, Bool.or_eq_true, List.any_eq_true, Bool.and_eq_true]
     exact Or.inr ⟨mask s, mask_mem_table hp hlegal ax ay, by simp [hsub], next⟩
 
