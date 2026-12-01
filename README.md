@@ -1,6 +1,6 @@
 # Gardner puzzles in Lean
 
-Three puzzles from Martin Gardner’s *Mathematical Games* column, formalized in Lean 4. Build all three with `lake build` from the project directory. The Lean version is pinned in `lean-toolchain`.
+Puzzles, paradoxes, and geometric constructions from Martin Gardner’s *Mathematical Games* column, formalized in Lean 4. Build the collection with `lake build` from the project directory. The Lean version is pinned in `lean-toolchain`.
 
 ### The Impossible Puzzle
 
@@ -38,3 +38,17 @@ EEEEEEJJKKIII
 ```
 
 The theorem `optimum` proves minimality for every list of grid-aligned squares covering each cell exactly once. The search takes the first uncovered cell in row order, starting at the bottom left. In any completion, that cell must be the bottom-left corner of its tile, so trying each legal side length there covers every possibility. Lean’s kernel checks the pictured witness and the proof of search completeness. The final evaluation ruling out ten pieces uses `native_decide`, which also trusts Lean’s compiler. [Gardner’s column](https://www.scientificamerican.com/article/mathematical-games-1966-09/) · [Lean source](Gardner/Quilt.lean)
+
+### The boy–girl paradox and the three prisoners
+
+The probability model counts equally likely elementary outcomes and represents the conditional probability as an exact rational. For two independent fair births, conditioning on at least one boy leaves three equally likely ordered families, one of which has two boys. Choosing a child uniformly and learning that child is a boy gives probability ½ of two boys. Knowing the older child is a girl gives probability ½ of two girls.
+
+With one uniform pardon among A, B and C, a truthful warden names an executed prisoner other than A. If the warden breaks ties by a fair coin and names B, A’s chance of a pardon remains ⅓ and C’s is ⅔. If the warden always names B when possible, the same message gives A a chance of ½. [Gardner on both puzzles](https://doi.org/10.1038/scientificamerican1059-174) · [Lean source](Gardner/Probability.lean)
+
+### The unexpected hanging
+
+In a calendar of `n` possible days starting at zero, a prisoner learns each morning that all earlier dates have passed. After `r` public announcements of surprise, exactly the days satisfying `day + r < n` remain. A bounded calendar in which every possible execution is surprising relative to that same calendar must be empty. In Gardner’s seven-day example, a single announcement still allows a genuinely surprising Thursday execution. These statements make the prisoner's information explicit at each stage of the backward argument. [Gardner’s column](https://www.scientificamerican.com/article/mathematical-games-1963-03/) · [Chow’s analysis](https://doi.org/10.1080/00029890.1998.12004847) · [Lean source](Gardner/UnexpectedHanging.lean)
+
+### Langford’s problem
+
+Arrange two copies of each number from 1 to `n` so that exactly `k` entries separate the two copies of `k`. The theorem `exists_pairing_iff` gives the complete classification: solutions exist precisely for orders congruent to 0 or 3 modulo 4. Summing the positions proves necessity. A formula for the first position of each label constructs a solution at every admissible positive order. At order three, the only sequences are **231213** and its reversal **312132**. [Davies’s construction](https://doi.org/10.1017/S0025557200041693) · [Lean source](Gardner/Langford.lean)
