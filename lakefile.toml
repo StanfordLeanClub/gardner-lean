@@ -1,0 +1,6 @@
+name = "gardner"
+version = "0.1.0"
+defaultTargets = ["Gardner"]
+
+[[lean_lib]]
+name = "Gardner"
